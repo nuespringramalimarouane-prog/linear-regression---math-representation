@@ -37,7 +37,7 @@ def dj_wb_cal(x,y,w,b):
     return dj_dw , dj_db
 
 
-def gradient_descent(x, y, w_init=0, b_init=0, alpha=0.01, num_iters=1000):
+def batch_gradient_descent(x, y, w_init=0, b_init=0, alpha=0.01, num_iters=1000):
     w = w_init
     b = b_init
 

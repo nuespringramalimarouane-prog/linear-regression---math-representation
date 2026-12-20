@@ -3,6 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matrices_gradient_descent import matrices_gradient_descent
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -47,7 +48,7 @@ def compute_gradients(x, y, w, b):
     return np.sum(errors * x) / len(x), np.sum(errors) / len(x)
 
 
-def gradient_descent(x, y, w=0.0, b=0.0, alpha=0.01, num_iters=1000):
+def batch_gradient_descent(x, y, w=0.0, b=0.0, alpha=0.01, num_iters=1000):
     cost_history = []
     for iteration in range(num_iters):
         dj_dw, dj_db = compute_gradients(x, y, w, b)
@@ -75,8 +76,8 @@ def main():
     X_train, X_test, y_train, y_test = split_data(X, y)
     X_train_norm, X_test_norm, x_mean, x_std = normalize_features(X_train, X_test)
 
-    w, b, cost_history = gradient_descent(
-        X_train_norm, y_train, alpha=0.01, num_iters=1000
+    w, b, cost_history = matrices_gradient_descent(
+        X_train_norm, y_train, alpha=0.15, num_iters=1000
     )
     y_test_pred = predict(X_test_norm, w, b)
     y_train_pred = predict(X_train_norm, w, b)
