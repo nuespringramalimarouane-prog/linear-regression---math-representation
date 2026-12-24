@@ -1,76 +1,62 @@
 # Linear Regression Lab
 
-A reproducible educational machine-learning project that explains **linear regression from first principles**. It implements gradient descent, compares loop-based and vectorized computation, and trains a one-feature model on a real-estate dataset.
+A reproducible, educational NumPy implementation of linear regression and gradient descent. The project starts with a one-feature model that can be followed by hand, then extends the same mathematics to a multivariate King County housing model.
 
-> Educational implementation only; this is not a production house-price valuation service.
+> Educational experiment, not a production house-price valuation service.
 
 ## What it demonstrates
 
-- Linear prediction, half mean-squared error, analytical gradients, and parameter updates.
-- Full-batch gradient descent with explicit loops and NumPy vectorization.
-- Mini-batch optimization with shuffled, reproducible batches.
-- Training-only feature standardization to prevent test-set leakage.
-- Held-out evaluation using RMSE and R².
-- Cost convergence and fitted regression visualizations.
+- Scalar linear regression, half mean-squared error, analytical gradients, and parameter updates.
+- Loop-based, vectorized, matrix, and mini-batch gradient descent for the original one-feature exercise.
+- Multi-feature linear regression trained with deterministic full-batch gradient descent.
+- ZIP-code one-hot encoding and training-only feature standardization.
+- Reproducible shuffled train/test evaluation, RMSE, and R².
+- A smooth full-batch cost-convergence plot and held-out prediction diagnostics.
 
 ## Quick start
 
-**Python 3.10+**
+Python 3.10+
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -e ".[dev]"
-python -m linear_regression
-```
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install --upgrade pip
+    python -m pip install -e ".[dev]"
+    python -m linear_regression
 
 Run headlessly or customize training:
 
-```powershell
-python -m linear_regression --no-plots
-python -m linear_regression --epochs 1200 --learning-rate 0.1 --batch-size 64
-python -m linear_regression --data data/kc_house_data.csv --no-plots
-```
+    python -m linear_regression --no-plots
+    python -m linear_regression --epochs 2500 --learning-rate 0.05
+
+## Model and evaluation
+
+The default experiment uses 17 numerical house attributes plus one-hot encoded ZIP code (87 columns for the bundled dataset). IDs and the single-year sale-date field are excluded. The dataset is split reproducibly into 80% training and 20% test observations; all scaling statistics are learned from training data only.
+
+On the fixed seed-42 split, the multi-feature gradient-descent model reaches approximately **0.81 test R²**. Exact metrics are printed when the project runs. This is a held-out result for this dataset and split, not a guarantee of future-market performance.
+
+The original one-feature API (sqft_living → price) remains available for learning and comparison. Its lower score is expected: living area alone cannot explain neighborhood, quality, condition, waterfront, and other price differences.
 
 ## Repository layout
 
-```text
-linear-regression-lab/
-├── data/kc_house_data.csv
-├── docs/
-│   ├── API.md
-│   ├── ARCHITECTURE.md
-│   ├── DEVELOPMENT.md
-│   └── MATHEMATICS.md
-├── src/linear_regression/
-│   ├── cli.py
-│   ├── data.py
-│   ├── metrics.py
-│   ├── model.py
-│   ├── optimization.py
-│   └── visualization.py
-├── tests/
-├── gradient_descent.py
-├── main.py
-├── pyproject.toml
-└── requirements.txt
-```
+    linear-regression-lab/
+    ├── data/kc_house_data.csv
+    ├── docs/
+    ├── src/linear_regression/
+    ├── tests/
+    ├── gradient_descent.py
+    ├── main.py
+    ├── pyproject.toml
+    └── requirements.txt
 
-The root-level exercise modules remain as compatibility entry points. New code should import from the `linear_regression` package.
+## Dataset provenance and limitations
 
-## Learning path
+The bundled CSV is the 21,613-row, 21-column King County house-sales dataset covering sales in 2014–2015. The full source data was restored from a public mirror: [Hugging Face dataset file](https://huggingface.co/irridileepkumar/real/resolve/main/kc_house_data.csv). The widely used original dataset is also distributed through [Kaggle: House Sales in King County, USA](https://www.kaggle.com/datasets/harlfoxem/housesalesprediction). Preserve the original publisher's attribution and check the source terms before redistributing the data.
 
-1. Start with [the mathematical foundations](docs/MATHEMATICS.md).
-2. Trace the explicit loop implementation in `gradient_descent.py`.
-3. Compare it with vectorized and mini-batch implementations in `src/linear_regression/optimization.py`.
-4. Follow the pipeline in [the architecture guide](docs/ARCHITECTURE.md).
-5. Run the [development checks](docs/DEVELOPMENT.md).
+The model is linear in its engineered inputs and does not capture every nonlinear interaction. Results describe this historical dataset only; they should not be interpreted as current property valuations.
 
 ## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [Mathematics](docs/MATHEMATICS.md) · [API reference](docs/API.md) · [Development](docs/DEVELOPMENT.md)
-
-## Dataset and limitations
-
-The bundled King County housing data models sale price from living area (`sqft_living`). The experiment uses a deterministic ordered 80/20 split; feature scaling is fitted only on training observations. Preserve the dataset's provenance and applicable license when redistributing it. The model uses one feature and a linear hypothesis, so it does not capture location, property condition, nonlinear effects, or market changes. Metrics describe this split only and are not a deployment guarantee.
+- [Architecture](docs/ARCHITECTURE.md)
+- [Mathematical foundations](docs/MATHEMATICS.md)
+- [API reference](docs/API.md)
+- [Development guide](docs/DEVELOPMENT.md)

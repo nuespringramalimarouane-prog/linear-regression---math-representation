@@ -72,3 +72,32 @@ def matrix_gradient_descent(x, y, weight=0.0, bias=0.0, alpha=0.15, iterations=1
         theta -= alpha * gradient
         history.append(compute_cost(x, y, theta[0], theta[1]))
     return float(theta[0]), float(theta[1]), history
+
+
+def multivariate_gradient_descent(x, y, alpha=0.05, iterations=2000, l2=1e-5):
+    """Full-batch GD with a safe spectral step size and deterministic full-data cost."""
+    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    if x.ndim != 2 or y.ndim != 1 or x.shape[0] != y.size or y.size == 0:
+        raise ValueError("x must be a 2D matrix aligned with a non-empty 1D target.")
+    if not np.isfinite(x).all() or not np.isfinite(y).all():
+        raise ValueError("Training data must contain only finite values.")
+    if not np.isfinite(alpha) or alpha <= 0 or iterations <= 0 or l2 < 0:
+        raise ValueError("alpha and iterations must be positive; l2 cannot be negative.")
+    design = np.column_stack((np.ones(x.shape[0]), x))
+    gram = (design.T @ design) / y.size
+    lipschitz = float(np.linalg.eigvalsh(gram)[-1])
+    learning_rate = min(alpha, 1.0 / lipschitz)
+    parameters = np.zeros(design.shape[1], dtype=float)
+    history = []
+    for _ in range(iterations):
+        errors = design @ parameters - y
+        gradient = (design.T @ errors) / y.size
+        gradient[1:] += l2 * parameters[1:]
+        parameters -= learning_rate * gradient
+        errors = design @ parameters - y
+        history.append(float(np.mean(errors**2) / 2 + l2 * np.sum(parameters[1:] ** 2) / 2))
+    return parameters[1:].copy(), float(parameters[0]), history
+
+
+def predict_multivariate(x, weights, bias):
+    return np.asarray(x, dtype=float) @ np.asarray(weights, dtype=float) + bias
