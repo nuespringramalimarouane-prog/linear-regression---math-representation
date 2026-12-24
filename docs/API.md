@@ -1,29 +1,31 @@
-# API
+# API reference
 
-This project is intentionally small. Public helpers are in `main.py` and `src/machinelearning`.
+Import the supported API from `linear_regression` after installing the project.
 
-## `generate_synthetic_data(...)`
+## Optimization
 
-Generates synthetic linear-regression data.
+- `compute_cost(x, y, weight, bias) -> float`: half mean-squared error.
+- `compute_gradients(x, y, weight, bias) -> (dJ/dw, dJ/db)`: analytical gradients.
+- `batch_gradient_descent(x, y, weight=0, bias=0, alpha=0.01, iterations=1000)`: returns weight, bias, and per-iteration cost history.
+- `matrix_gradient_descent(...)`: same full-batch update expressed with a two-column design matrix and matrix multiplication.
+- `mini_batch_gradient_descent(x, y, weight=0, bias=0, alpha=0.15, epochs=100, batch_size=32, seed=42)`: returns parameters and per-epoch full-training cost history.
 
-Parameters:
+Inputs to numerical routines must be aligned, non-empty one-dimensional arrays.
 
-- `n` (int): number of samples
-- `w` (float): slope
-- `b` (float): intercept
-- `x_min`, `x_max` (float): range for `x`
-- `noise_std` (float): standard deviation of Gaussian noise
-- `seed` (int|None): RNG seed for reproducibility
+## Data
 
-Returns: `(x, y)` NumPy arrays of shape `(n,)`.
+- `load_dataset(path=DEFAULT_DATASET)`: returns feature and target arrays.
+- `split_data(x, y, train_fraction=0.8)`: returns x_train, x_test, y_train, y_test.
+- `standardize(train, test)`: returns scaled arrays, training mean, and training standard deviation.
 
-## `compute_model_output(x, w, b)`
+## Metrics
 
-Computes the prediction `f_wb = w*x + b` for each element in `x`.
+- `mean_squared_error(y_true, y_pred)`
+- `r2_score(y_true, y_pred)`: raises an error when the target is constant.
 
-Parameters:
+## CLI
 
-- `x` (ndarray): input array shape `(m,)`
-- `w`, `b` (scalars): model parameters
-
-Returns: `f_wb` (ndarray shape `(m,)`).
+```text
+python -m linear_regression [--data PATH] [--epochs N]
+  [--learning-rate RATE] [--batch-size N] [--no-plots]
+```

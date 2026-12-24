@@ -1,8 +1,26 @@
+# Python artifacts
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments and local configuration
 .venv/
 venv/
 .env
 .env.*
 !.env.example
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Editors and operating systems
+.vscode/*
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db

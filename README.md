@@ -1,115 +1,76 @@
-# Linear Regression with Gradient Descent
+# Linear Regression Lab
 
-A small educational project that implements linear regression with NumPy and compares two approaches to gradient descent:
+A reproducible educational machine-learning project that explains **linear regression from first principles**. It implements gradient descent, compares loop-based and vectorized computation, and trains a one-feature model on a real-estate dataset.
 
-- **Vectorized implementation** in `main.py`.
-- **Loop-based implementation** in `gradient_descent.py`.
+> Educational implementation only; this is not a production house-price valuation service.
 
-The project focuses on the prediction function, mean-squared-error cost, gradient calculation, parameter updates, and training-cost visualization.
+## What it demonstrates
 
-## Concepts covered
+- Linear prediction, half mean-squared error, analytical gradients, and parameter updates.
+- Full-batch gradient descent with explicit loops and NumPy vectorization.
+- Mini-batch optimization with shuffled, reproducible batches.
+- Training-only feature standardization to prevent test-set leakage.
+- Held-out evaluation using RMSE and R².
+- Cost convergence and fitted regression visualizations.
 
-- Linear regression: \(f_{w,b}(x) = wx + b\)
-- Mean-squared-error cost
-- Partial derivatives with respect to the weight and bias
-- Batch gradient descent
-- Feature normalization
-- Vectorized NumPy operations versus explicit Python loops
+## Quick start
 
-## Repository structure
+**Python 3.10+**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e ".[dev]"
+python -m linear_regression
+```
+
+Run headlessly or customize training:
+
+```powershell
+python -m linear_regression --no-plots
+python -m linear_regression --epochs 1200 --learning-rate 0.1 --batch-size 64
+python -m linear_regression --data data/kc_house_data.csv --no-plots
+```
+
+## Repository layout
 
 ```text
-.
-├── main.py                 # Vectorized implementation and visualization
-├── gradient_descent.py     # Loop-based educational implementation
-├── README.md
-└── docs/
-    ├── API.md
-    └── USAGE.md
+linear-regression-lab/
+├── data/kc_house_data.csv
+├── docs/
+│   ├── API.md
+│   ├── ARCHITECTURE.md
+│   ├── DEVELOPMENT.md
+│   └── MATHEMATICS.md
+├── src/linear_regression/
+│   ├── cli.py
+│   ├── data.py
+│   ├── metrics.py
+│   ├── model.py
+│   ├── optimization.py
+│   └── visualization.py
+├── tests/
+├── gradient_descent.py
+├── main.py
+├── pyproject.toml
+└── requirements.txt
 ```
 
-The program also expects the dataset CSV used by the implementation. Keep the dataset in the location configured by the data-loading code, or update that path for your environment.
+The root-level exercise modules remain as compatibility entry points. New code should import from the `linear_regression` package.
 
-## Requirements
+## Learning path
 
-- Python 3
-- NumPy
-- pandas
-- Matplotlib
+1. Start with [the mathematical foundations](docs/MATHEMATICS.md).
+2. Trace the explicit loop implementation in `gradient_descent.py`.
+3. Compare it with vectorized and mini-batch implementations in `src/linear_regression/optimization.py`.
+4. Follow the pipeline in [the architecture guide](docs/ARCHITECTURE.md).
+5. Run the [development checks](docs/DEVELOPMENT.md).
 
-Install the dependencies:
+## Documentation
 
-```bash
-python -m pip install numpy pandas matplotlib
-```
+[Architecture](docs/ARCHITECTURE.md) · [Mathematics](docs/MATHEMATICS.md) · [API reference](docs/API.md) · [Development](docs/DEVELOPMENT.md)
 
-## Run
+## Dataset and limitations
 
-From the repository directory, run:
-
-```bash
-python main.py
-```
-
-The script trains the vectorized model, reports training progress and predictions, and displays a plot of the data and fitted regression line. The exact output depends on the dataset and the parameters configured in the source code.
-
-## How the implementation works
-
-### Prediction
-
-For one feature, the model predicts:
-
-\[
-f_{w,b}(x) = wx + b
-\]
-
-where \(w\) is the weight, \(b\) is the bias, and \(x\) is the normalized input feature.
-
-### Cost function
-
-The implementation uses the half mean-squared-error cost:
-
-\[
-J(w,b) = \frac{1}{2m}\sum_{i=1}^{m}(f_{w,b}(x^{(i)})-y^{(i)})^2
-\]
-
-The cost measures the average squared difference between predictions and actual values. The factor of \(1/2\) simplifies the gradient expressions.
-
-### Gradient descent
-
-At each iteration, the algorithm computes the gradients and updates the parameters in the opposite direction:
-
-\[
-w := w - \alpha\frac{\partial J}{\partial w},
-\qquad
-b := b - \alpha\frac{\partial J}{\partial b}
-\]
-
-The learning rate \(\alpha\) controls the size of each update. The implementation records or prints cost values to help inspect convergence.
-
-## Implementation comparison
-
-| Aspect | `main.py` | `gradient_descent.py` |
-|---|---|---|
-| Approach | Vectorized NumPy operations | Explicit Python loops |
-| Main goal | Demonstrate array-based computation | Make each calculation step visible |
-| Readability | More concise | More step-by-step |
-| Learning value | Efficient numerical implementation | Easier to trace individual updates |
-
-The vectorized implementation is intended to reduce Python-level looping; actual performance depends on the dataset size and execution environment.
-
-## Current limitations
-
-- The training and evaluation configuration is defined in the source code rather than exposed as command-line options.
-- The evaluation slice is small, so its metrics should not be treated as a reliable estimate of generalization.
-- The dataset path must be configured for the local environment.
-- The implementation is educational and is not presented as a production forecasting system.
-
-## Possible next improvements
-
-- Use a reproducible train/validation/test split.
-- Evaluate on a larger held-out test set.
-- Report MAE, RMSE, and \(R^2\).
-- Add tests for prediction, cost, gradient, and parameter updates.
-- Handle missing values and constant features explicitly.
-- Add a `requirements.txt` file and a configurable dataset path.
+The bundled King County housing data models sale price from living area (`sqft_living`). The experiment uses a deterministic ordered 80/20 split; feature scaling is fitted only on training observations. Preserve the dataset's provenance and applicable license when redistributing it. The model uses one feature and a linear hypothesis, so it does not capture location, property condition, nonlinear effects, or market changes. Metrics describe this split only and are not a deployment guarantee.

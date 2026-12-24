@@ -1,28 +1,33 @@
-# Usage
+# Usage guide
 
-This document shows how to run and tweak the example in `main.py`.
+## Standard run
 
-## Running
-
-1. Activate your environment.
-2. Ensure dependencies are installed (`uv add numpy`, `uv add matplotlib`).
-3. Run the script:
+After installing the project in editable mode, execute:
 
 ```powershell
-python main.py
+python -m linear_regression
 ```
 
-The script prints previews of `x_train` and `y_train`, plots a scatter of the generated data, and computes model outputs via `compute_model_output()`.
+The command loads the bundled housing data, creates an ordered 80/20 train/test split, standardizes the living-area feature using training statistics, and fits the model with mini-batch gradient descent. It reports RMSE and R² for both partitions and opens the convergence and regression plots.
 
-## Changing generated data
+## Options
 
-The generator signature in `main.py`:
-
+```powershell
+python -m linear_regression --epochs 1200 --learning-rate 0.1 --batch-size 64
+python -m linear_regression --data path/to/another.csv --no-plots
 ```
-generate_synthetic_data(n=50, w=200.0, b=100.0, x_min=0.5, x_max=3.0, noise_std=20.0, seed=None)
+
+The CSV must contain numeric `sqft_living` and `price` columns.
+
+## Importing the numerical API
+
+```python
+import numpy as np
+from linear_regression.optimization import mini_batch_gradient_descent
+
+x = np.array([1.0, 2.0, 3.0])
+y = np.array([2.0, 4.0, 6.0])
+weight, bias, history = mini_batch_gradient_descent(x, y, epochs=200)
 ```
 
-- Increase `n` to create more samples.
-- Change `w` and `b` to alter the underlying linear relationship.
-- Adjust `noise_std` to control noise.
-- Use `seed` for reproducible runs.
+See [API reference](API.md) for function contracts and [mathematics](MATHEMATICS.md) for derivations.
